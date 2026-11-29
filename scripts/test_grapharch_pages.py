@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/grapharch.yml"
 PUBLISHER = (
     "EKGF/grapharch/.github/workflows/publish-repository-pages.yml"
-    "@2c8a4e676ff859a9de82997d8ada928162ec3b63"
 )
 
 
@@ -48,7 +47,7 @@ def violations(text):
         return errors + ["missing shared documentation job"]
     indent = len(job_match.group(1))
     documentation = block(jobs, "documentation", indent)
-    if not re.search(rf"(?m)^\s+uses:[ \t]*{re.escape(PUBLISHER)}[ \t]*$", documentation):
+    if not re.search(rf"(?m)^\s+uses:[ \t]*{re.escape(PUBLISHER)}@[0-9a-f]{{40}}[ \t]*$", documentation):
         errors.append("documentation must use the pinned shared publisher")
     if not re.search(r"(?m)^\s+needs:[ \t]*(publication-contract|\[publication-contract\])[ \t]*$", documentation):
         errors.append("documentation must depend on the caller contract")
@@ -82,7 +81,12 @@ class PublicationContract(unittest.TestCase):
         self.assertTrue(violations(self.workflow.replace("deploy: true", "deploy: false")))
 
     def test_unpinned_caller_is_rejected(self):
-        self.assertTrue(violations(self.workflow.replace(PUBLISHER, PUBLISHER.split("@")[0] + "@main")))
+        self.assertTrue(violations(re.sub(re.escape(PUBLISHER) + r"@[0-9a-f]{40}", PUBLISHER + "@main", self.workflow)))
+
+    def test_future_immutable_publisher_pin_is_accepted(self):
+        canonical = PUBLISHER.split("@", 1)[0]
+        changed = re.sub(re.escape(canonical) + r"@[0-9a-f]{40}", canonical + "@" + "a" * 40, self.workflow)
+        self.assertEqual(violations(changed), [])
 
     def test_global_write_permissions_are_rejected(self):
         self.assertTrue(violations(self.workflow.replace("contents: read", "contents: write", 1)))
