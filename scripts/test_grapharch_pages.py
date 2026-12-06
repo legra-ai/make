@@ -41,6 +41,10 @@ def violations(text):
     errors = []
     if values(block(text, "permissions")) != {"contents": "read"}:
         errors.append("workflow permissions must be read-only")
+    if not re.search(r"(?m)^ +schedule:\n +- cron:", text):
+        errors.append("documentation must regenerate on schedule")
+    if not re.search(r"(?m)^ +workflow_dispatch:", text):
+        errors.append("documentation must allow manual regeneration")
     jobs = block(text, "jobs")
     job_match = re.search(r"(?m)^( +)documentation:[ \t]*$", jobs)
     if job_match is None:
@@ -107,6 +111,11 @@ class PublicationContract(unittest.TestCase):
         first = self.workflow.index(token)
         second = self.workflow.index(token, first + len(token))
         changed = self.workflow[:second] + self.workflow[second:].replace(token, "contents: write", 1)
+        self.assertTrue(violations(changed))
+
+    def test_missing_schedule_is_rejected(self):
+        changed = re.sub(r"(?m)^ +schedule:\n +- cron:[^\n]*\n", "", self.workflow)
+        self.assertNotEqual(changed, self.workflow)
         self.assertTrue(violations(changed))
 
 
