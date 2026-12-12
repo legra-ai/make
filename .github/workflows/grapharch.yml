@@ -1,6 +1,8 @@
 name: GraphArch documentation
 
 on:
+  schedule:
+    - cron: '27 15 * * *'
   push:
     branches: ["main"]
   pull_request:
@@ -19,12 +21,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Validate Dependabot merger policy
+        run: python3 .github/tests/test_dependabot_merger.py
       - name: Check the shared Pages caller
         run: python3 scripts/test_grapharch_pages.py
 
   documentation:
     needs: publication-contract
-    uses: EKGF/grapharch/.github/workflows/publish-repository-pages.yml@2c8a4e676ff859a9de82997d8ada928162ec3b63
+    uses: EKGF/grapharch/.github/workflows/publish-repository-pages.yml@latest
     with:
       source: .
       deploy: true
