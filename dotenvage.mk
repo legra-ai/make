@@ -5,7 +5,7 @@
 # Can be installed via:
 # - cargo install dotenvage
 # - cargo binstall dotenvage
-# - npm install -g dotenvage
+# - npm install -g @dotenvage/node
 #
 ifndef _MK_DOTENVAGE_MK_
 _MK_DOTENVAGE_MK_ := 1
@@ -34,7 +34,7 @@ ifdef DOTENVAGE_BIN
 DOTENVAGE_VERSION := $(shell $(DOTENVAGE_BIN) --version 2>/dev/null | cut -d\  -f2)
 endif
 
-DOTENVAGE_VERSION_EXPECTED ?= 0.3.3
+DOTENVAGE_VERSION_EXPECTED ?= 0.8.52
 
 ifeq ($(DOTENVAGE_VERSION),$(DOTENVAGE_VERSION_EXPECTED))
 DOTENVAGE_CHECKED := 1
@@ -67,10 +67,10 @@ dotenvage-install: cargo-check
 	@printf "$(bold)Installing dotenvage:$(normal)\n"
 	@if command -v cargo-binstall >/dev/null 2>&1; then \
 		echo "Installing via cargo-binstall..." ; \
-		cargo binstall --no-confirm dotenvage ; \
+		cargo binstall --no-confirm --version "=$(DOTENVAGE_VERSION_EXPECTED)" dotenvage ; \
 	else \
 		echo "Installing via cargo install..." ; \
-		$(CARGO_BIN) +$(RUSTUP_TOOLCHAIN) install --locked dotenvage ; \
+		$(CARGO_BIN) +$(RUSTUP_TOOLCHAIN) install --locked --version "=$(DOTENVAGE_VERSION_EXPECTED)" dotenvage ; \
 	fi
 
 #
@@ -79,7 +79,7 @@ dotenvage-install: cargo-check
 .PHONY: dotenvage-install-cargo
 dotenvage-install-cargo: cargo-check
 	@printf "$(bold)Installing dotenvage via cargo install:$(normal)\n"
-	$(CARGO_BIN) +$(RUSTUP_TOOLCHAIN) install --locked dotenvage
+	$(CARGO_BIN) +$(RUSTUP_TOOLCHAIN) install --locked --version "=$(DOTENVAGE_VERSION_EXPECTED)" dotenvage
 
 #
 # Install dotenvage via cargo-binstall (pre-built binary).
@@ -88,7 +88,7 @@ dotenvage-install-cargo: cargo-check
 .PHONY: dotenvage-install-binstall
 dotenvage-install-binstall: cargo-check cargo-install-binstall
 	@printf "$(bold)Installing dotenvage via cargo-binstall:$(normal)\n"
-	cargo binstall --no-confirm dotenvage
+	cargo binstall --no-confirm --version "=$(DOTENVAGE_VERSION_EXPECTED)" dotenvage
 
 #
 # Install dotenvage via npm (alternative method).
@@ -96,7 +96,7 @@ dotenvage-install-binstall: cargo-check cargo-install-binstall
 .PHONY: dotenvage-install-npm
 dotenvage-install-npm:
 	@printf "$(bold)Installing dotenvage via npm:$(normal)\n"
-	npm install -g dotenvage
+	npm install -g @dotenvage/node@$(DOTENVAGE_VERSION_EXPECTED)
 
 #
 # Load environment variables from .env files via dotenvage.
