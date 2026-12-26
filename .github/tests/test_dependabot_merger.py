@@ -9,7 +9,7 @@ class DependabotMergerTest(unittest.TestCase):
     def test_merge_is_bound_to_successful_pr_grapharch_build(self):
         workflow = (GITHUB / "workflows/dependabot-merge.yml").read_text()
         self.assertIn("workflow_run:", workflow)
-        self.assertIn("workflows: [GraphArch documentation]", workflow)
+        self.assertIn("workflows: [GraphArch]", workflow)
         self.assertIn("types: [completed]", workflow)
         self.assertIn("workflow_run.conclusion == 'success'", workflow)
         self.assertIn("workflow_run.event == 'pull_request'", workflow)

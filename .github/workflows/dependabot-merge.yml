@@ -1,7 +1,7 @@
 name: Merge tested dependencies
 on:
   workflow_run:
-    workflows: [GraphArch documentation]
+    workflows: [GraphArch]
     types: [completed]
 permissions:
   contents: read
